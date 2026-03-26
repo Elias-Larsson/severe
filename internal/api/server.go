@@ -4,21 +4,35 @@ import (
 	"fmt"
 	"net/http"
 	"server-api/internal/config"
+	"server-api/internal/db"
+	"strings"
 )
 
 func ExecServer() {
 	mux := http.NewServeMux()
 	cfg, err := config.LoadConfig()
-
-	if(err != nil) {
+	if err != nil {
 		panic(err)
 	}
-	
+
 	mux.HandleFunc("/", handleRoot)
 	mux.HandleFunc("/health", health)
-	
-	go http.ListenAndServe(cfg.Port, mux)
-	fmt.Printf("Server listening at port %v\n", cfg.Port)
+
+	conn, err := db.DbCon(&cfg.DB)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println("connected to db", conn)
+
+	addr := cfg.Port
+	if !strings.HasPrefix(addr, ":") {
+		addr = ":" + addr
+	}
+
+	fmt.Printf("Server listening at %s\n", addr)
+	if err := http.ListenAndServe(addr, mux); err != nil {
+		panic(err)
+	}
 }
 
 func handleRoot(w http.ResponseWriter,

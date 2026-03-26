@@ -3,9 +3,12 @@ services:
     image: postgres
     restart: always
     shm_size: 128mb
+    ports:
+      - "5433:5432"
 
     environment:
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_PASSWORD: ${DB_PWD}
+      POSTGRES_USER: ${DB_USER}
 
   adminer:
     image: adminer

@@ -2,6 +2,8 @@ package config
 
 import (
 	"os"
+
+	"github.com/joho/godotenv"
 )
 
 type Config struct {
@@ -17,12 +19,14 @@ type PostgresConfig struct {
 }
 
 func LoadConfig() (*Config, error) {
+	godotenv.Load("../../.env")
+
 	cfg := &Config{
 		DB: PostgresConfig{
-			Username: os.Getenv("POSTGRES_USER"),
-			Password: os.Getenv("POSTGRES_PWD"),
-			URL:      os.Getenv("POSTGRES_URL"),
-			Port:     os.Getenv("POSTGRES_PORT"),
+			Username: os.Getenv("DB_USER"),
+			Password: os.Getenv("DB_PWD"),
+			URL:      os.Getenv("DB_HOST"),
+			Port:     os.Getenv("DB_PORT"),
 		},
 		Port: os.Getenv("PORT"),
 	}
