@@ -3,15 +3,22 @@ package api
 import (
 	"fmt"
 	"net/http"
+	"server-api/internal/config"
 )
 
 func ExecServer() {
 	mux := http.NewServeMux()
+	cfg, err := config.LoadConfig()
+
+	if(err != nil) {
+		panic(err)
+	}
+	
 	mux.HandleFunc("/", handleRoot)
 	mux.HandleFunc("/health", health)
-	fmt.Println("Server listening at port 8080")
-	http.ListenAndServe(":8080", mux)
-
+	
+	go http.ListenAndServe(cfg.Port, mux)
+	fmt.Printf("Server listening at port %v\n", cfg.Port)
 }
 
 func handleRoot(w http.ResponseWriter,
